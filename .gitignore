@@ -1,0 +1,13 @@
+# the built binary
+/ngo-trust-80g-12a-fcra-compliance
+/ngo-trust-80g-12a-fcra-compliance.exe
+
+# the compliance file holds donor names, PANs and addresses — never commit it
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+.DS_Store
+*.swp
+.idea/
+.vscode/

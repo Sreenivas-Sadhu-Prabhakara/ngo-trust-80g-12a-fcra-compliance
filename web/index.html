@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>NGO / Trust 80G-12A &amp; FCRA Compliance Suite · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> NGO Compliance <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Services · India · NGOs, trusts, Section 8 companies</p>
+    <h1>80G, 12AB and FCRA compliance for an NGO or trust</h1>
+    <p class="lede">The statutory calendar for each entity you look after, a donor register that produces the Form 10BD upload file and a Form 10BE certificate for every donor, and checklists for FC-4, CSR-1 and the five-yearly renewals.</p>
+    <div class="who">
+      <span class="pill">NGOs, trusts, societies, Section 8 companies and their CAs</span>
+      <span class="pill reg">IT Act ss. 12AB, 80G · Rule 18AB · FCRA 2010 · CSR-1</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="entity">Entity <span class="hint">one per NGO, trust or company you look after</span></label>
+      <select id="entity"></select>
+    </div>
+    <div class="field">
+      <label for="asof">As of</label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label for="fy">Financial year <span class="hint">for 10BD, 10BE, FCRA</span></label>
+      <select id="fy"></select>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="calendar" aria-pressed="true">Calendar</button>
+    <button type="button" data-tab="profile" aria-pressed="false">Entity &amp; registrations</button>
+    <button type="button" data-tab="donors" aria-pressed="false">Donors &amp; donations</button>
+    <button type="button" data-tab="bd" aria-pressed="false">Form 10BD</button>
+    <button type="button" data-tab="be" aria-pressed="false">Form 10BE certificates</button>
+    <button type="button" data-tab="fcra" aria-pressed="false">FCRA</button>
+    <button type="button" data-tab="checklists" aria-pressed="false">Checklists</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Dates &amp; rates</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+  <p class="empty" id="no-entity" hidden>Add your first entity under <strong>Entity &amp; registrations</strong>.</p>
+
+  <section class="card panel" id="panel-calendar">
+    <h2>Statutory calendar</h2>
+    <div class="row3">
+      <div class="field"><label for="cal-from">From</label><div class="inp"><input type="date" id="cal-from"></div></div>
+      <div class="field"><label for="cal-to">To</label><div class="inp"><input type="date" id="cal-to"></div></div>
+      <div class="field"><label>&nbsp;</label><button class="btn ghost" type="button" id="cal-print">Print</button></div>
+    </div>
+    <div class="counts" id="cal-counts"></div>
+    <div class="tablewrap"><table class="breakdown" id="cal-table">
+      <thead><tr><th>Status</th><th>Due</th><th class="num">Days</th><th>What</th><th>Period</th><th>Basis</th><th>Filed</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="note">An unfiled renewal stays listed after its date has passed. Dates marked <span class="basis convention">check current rules</span> are defaults you should confirm — change them under <strong>Dates &amp; rates</strong>. Record a filing with its date and acknowledgement number to turn an item green.</p>
+  </section>
+
+  <section class="card panel" id="panel-profile" hidden>
+    <h2>Entity and registrations</h2>
+    <form id="profile-form">
+      <div class="row2">
+        <div class="field"><label for="p-name">Name</label><input type="text" id="p-name" required></div>
+        <div class="field"><label for="p-kind">Legal form</label>
+          <select id="p-kind"><option value="trust">Trust</option><option value="society">Society</option><option value="section8">Section 8 company</option><option value="other">Other</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="p-pan">PAN</label><input type="text" id="p-pan" maxlength="10" autocomplete="off"></div>
+        <div class="field"><label for="p-address">Address <span class="hint">printed on 10BE certificates</span></label><input type="text" id="p-address"></div>
+      </div>
+      <div id="p-regs"></div>
+      <div class="field"><label class="check"><input type="checkbox" id="p-audit"> Accounts must be audited (audit report on the calendar)</label></div>
+      <h3 class="sub">CSR-1</h3>
+      <div class="field"><label class="check"><input type="checkbox" id="p-csr-wanted"> We want to receive CSR funds</label></div>
+      <div class="row2">
+        <div class="field"><label for="p-csr-number">CSR registration number</label><input type="text" id="p-csr-number"></div>
+        <div class="field"><label for="p-csr-date">Registered on</label><div class="inp"><input type="date" id="p-csr-date"></div></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save entity</button>
+        <button class="btn ghost" type="button" id="p-new">New entity</button>
+        <button class="btn ghost danger" type="button" id="p-delete">Delete this entity</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card panel" id="panel-donors" hidden>
+    <h2>Donors</h2>
+    <form id="donor-form" class="inline">
+      <input type="hidden" id="d-id">
+      <div class="row3">
+        <div class="field"><label for="d-name">Name</label><input type="text" id="d-name" required></div>
+        <div class="field"><label for="d-code">Identification</label><select id="d-code"></select></div>
+        <div class="field"><label for="d-number">Number</label><input type="text" id="d-number" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="d-address">Address</label><input type="text" id="d-address"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save donor</button><button class="btn ghost" type="reset" id="d-reset">Clear</button></div>
+    </form>
+    <div class="tablewrap"><table class="breakdown" id="donor-table">
+      <thead><tr><th>Name</th><th>ID</th><th>Address</th><th class="num">Given this FY</th><th></th></tr></thead><tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">Record a donation</h3>
+    <form id="gift-form">
+      <input type="hidden" id="g-id">
+      <div class="row3">
+        <div class="field"><label for="g-donor">Donor</label><select id="g-donor" required></select></div>
+        <div class="field"><label for="g-date">Date</label><div class="inp"><input type="date" id="g-date" required></div></div>
+        <div class="field"><label for="g-amount">Amount</label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="g-amount" inputmode="decimal" required></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="g-type">Donation type</label><select id="g-type"></select></div>
+        <div class="field"><label for="g-mode">Mode of receipt</label><select id="g-mode"></select></div>
+        <div class="field"><label for="g-section">Section</label><select id="g-section"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="g-receipt">Receipt number</label><input type="text" id="g-receipt"></div>
+        <div class="field"><label class="check"><input type="checkbox" id="g-foreign"> Foreign contribution (FCRA account)</label></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save donation</button><button class="btn ghost" type="reset">Clear</button></div>
+    </form>
+    <div class="tablewrap"><table class="breakdown" id="gift-table">
+      <thead><tr><th>Date</th><th>Donor</th><th>Type</th><th>Mode</th><th>Receipt</th><th class="num">Amount</th><th></th></tr></thead><tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">Import donations from a spreadsheet</h3>
+    <p class="hint">CSV with a header row: <code id="import-cols"></code>. Donors are matched by ID number (or by name when there is none) and added when new. Short forms are fine: <code>cash</code>, <code>electronic</code>, <code>corpus</code>, <code>80G</code>. A bad line is skipped with a warning.</p>
+    <input type="file" id="import-file" accept=".csv,text/csv">
+  </section>
+
+  <section class="card panel" id="panel-bd" hidden>
+    <h2>Form 10BD — statement of donations</h2>
+    <div id="bd-summary"></div>
+    <ul class="issues" id="bd-issues"></ul>
+    <div class="btnrow"><a class="btn primary" id="bd-download" download>Download upload file (CSV)</a></div>
+    <div class="tablewrap"><table class="breakdown" id="bd-table">
+      <thead><tr><th class="num">Sr.</th><th>ID code</th><th>ID number</th><th>Section</th><th>Name</th><th>Address</th><th>Type</th><th>Mode</th><th class="num">Amount</th></tr></thead><tbody></tbody>
+    </table></div>
+    <p class="note">Each row adds up one donor's donations of the same section, type and mode. Compare the column headers with the Form 10BD template on the e-filing portal before uploading — the portal's template is the authority, and it changes. The late fee shown is Section 234G at the per-day rate under <strong>Dates &amp; rates</strong> (check current rules), capped at the donations in the statement.</p>
+  </section>
+
+  <section class="card panel" id="panel-be" hidden>
+    <h2>Form 10BE — certificate of donation, per donor</h2>
+    <div id="be-status"></div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="be-print">Print all certificates</button></div>
+    <div id="be-list"></div>
+    <p class="note">The official Form 10BE is generated on the e-filing portal from the filed Form 10BD. These sheets carry the same particulars, cite your 10BD acknowledgement, and let you check the portal's certificates before you send them — or send them as a covering statement with each.</p>
+  </section>
+
+  <section class="card panel" id="panel-fcra" hidden>
+    <h2>FCRA — foreign contribution for the year</h2>
+    <div id="fcra-result"></div>
+    <form id="fcra-form">
+      <div class="row2">
+        <div class="field"><label for="f-received">Foreign contribution received <span class="hint">leave blank to use the donations marked foreign</span></label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="f-received" inputmode="decimal"></div></div>
+        <div class="field"><label for="f-admin">Administrative expenses from it</label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="f-admin" inputmode="decimal"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save and check</button></div>
+    </form>
+    <p class="note">Section 8(1)(b) of the Foreign Contribution (Regulation) Act, 2010, as amended in 2020, caps administrative expenses at twenty per cent of the foreign contribution received in a financial year. What counts as administrative expense is defined in the rules — check current rules with your CA. The FC-4 due date and the renewal window are on the calendar; the FC-4 readiness list is under Checklists.</p>
+  </section>
+
+  <section class="card panel" id="panel-checklists" hidden>
+    <h2>Readiness checklists</h2>
+    <p class="hint">Ticks are saved per entity and per financial year. They are prompts for what to gather, not the form — check the current requirements on the portal.</p>
+    <div id="checklists"></div>
+  </section>
+
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Dates and rates</h2>
+    <p class="hint">Every date and rate the tool uses. They apply to all entities in this file. The defaults and their basis are explained in the docs.</p>
+    <form id="params-form"><div id="params-fields"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" id="params-reset">Restore defaults</button></div>
+    </form>
+  </section>
+
+  <div class="note">
+    <p>This is a planning aid, not legal or tax advice. It files nothing, connects to no government portal, and knows only what you typed in. The Income-tax Act, 2025 replaces the 1961 Act from 1 April 2026 and renumbers the provisions named here; confirm every date, form and rate with your CA and the portals before acting.</p>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
