@@ -73,7 +73,7 @@
       <div class="field"><label>&nbsp;</label><button class="btn ghost" type="button" id="cal-print">Print</button></div>
     </div>
     <div class="counts" id="cal-counts"></div>
-    <div class="tablewrap"><table class="breakdown" id="cal-table">
+    <div tabindex="0" class="tablewrap"><table class="breakdown" id="cal-table">
       <thead><tr><th>Status</th><th>Due</th><th class="num">Days</th><th>What</th><th>Period</th><th>Basis</th><th>Filed</th></tr></thead>
       <tbody></tbody>
     </table></div>
@@ -120,7 +120,7 @@
       <div class="field"><label for="d-address">Address</label><input type="text" id="d-address"></div>
       <div class="btnrow"><button class="btn primary" type="submit">Save donor</button><button class="btn ghost" type="reset" id="d-reset">Clear</button></div>
     </form>
-    <div class="tablewrap"><table class="breakdown" id="donor-table">
+    <div tabindex="0" class="tablewrap"><table class="breakdown" id="donor-table">
       <thead><tr><th>Name</th><th>ID</th><th>Address</th><th class="num">Given this FY</th><th></th></tr></thead><tbody></tbody>
     </table></div>
 
@@ -143,7 +143,7 @@
       </div>
       <div class="btnrow"><button class="btn primary" type="submit">Save donation</button><button class="btn ghost" type="reset">Clear</button></div>
     </form>
-    <div class="tablewrap"><table class="breakdown" id="gift-table">
+    <div tabindex="0" class="tablewrap"><table class="breakdown" id="gift-table">
       <thead><tr><th>Date</th><th>Donor</th><th>Type</th><th>Mode</th><th>Receipt</th><th class="num">Amount</th><th></th></tr></thead><tbody></tbody>
     </table></div>
 
@@ -157,7 +157,7 @@
     <div id="bd-summary"></div>
     <ul class="issues" id="bd-issues"></ul>
     <div class="btnrow"><a class="btn primary" id="bd-download" download>Download upload file (CSV)</a></div>
-    <div class="tablewrap"><table class="breakdown" id="bd-table">
+    <div tabindex="0" class="tablewrap"><table class="breakdown" id="bd-table">
       <thead><tr><th class="num">Sr.</th><th>ID code</th><th>ID number</th><th>Section</th><th>Name</th><th>Address</th><th>Type</th><th>Mode</th><th class="num">Amount</th></tr></thead><tbody></tbody>
     </table></div>
     <p class="note">Each row adds up one donor's donations of the same section, type and mode. Compare the column headers with the Form 10BD template on the e-filing portal before uploading — the portal's template is the authority, and it changes. The late fee shown is Section 234G at the per-day rate under <strong>Dates &amp; rates</strong> (check current rules), capped at the donations in the statement.</p>
