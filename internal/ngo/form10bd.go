@@ -35,9 +35,12 @@ type Issue struct {
 	Message    string `json:"message"`
 }
 
-// Statement is the Form 10BD for one financial year.
+// Statement is the statement of donations for one financial year: Form 10BD
+// up to FY 2025-26, Form 113 from tax year 2026-27 (see FormsFor).
 type Statement struct {
 	FY       string  `json:"fy"`
+	Form     string  `json:"form"`
+	CertForm string  `json:"certForm"`
 	Due      Date    `json:"due"`
 	Rows     []BDRow `json:"rows"`
 	Total    Paise   `json:"total"`
@@ -54,7 +57,11 @@ type Statement struct {
 // Foreign contributions are included like any other donation; the owner
 // decides with their CA whether a given receipt belongs in it.
 func (r *Register) Form10BD(e *Entity, fy FY, asOf Date) Statement {
-	st := Statement{FY: fy.String(), Due: r.Params.Due10BD.After(fy), Rows: []BDRow{}, Issues: []Issue{}}
+	forms := FormsFor(fy)
+	st := Statement{FY: fy.String(), Form: forms.Statement, CertForm: forms.Certificate, Due: r.Params.Due10BD.After(fy), Rows: []BDRow{}, Issues: []Issue{}}
+	if newAct(fy) {
+		st.Issues = append(st.Issues, Issue{Level: "warning", Message: forms.Statement + " (tax year " + fy.String() + ", Income-tax Act 2025): this file keeps the Form 10BD column layout and the 1961 Act section names. Neither has been checked against the Form 113 template — compare both on the e-filing portal before uploading."})
+	}
 	type key struct{ donor, section, kind, mode string }
 	index := map[key]int{}
 	badDonor := map[string]bool{}

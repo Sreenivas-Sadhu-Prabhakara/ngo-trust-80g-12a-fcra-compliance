@@ -61,3 +61,26 @@ func (p Paise) Rupees() string {
 
 // Percent is n per cent of p, rounded down to the paisa.
 func (p Paise) Percent(n int) Paise { return p * Paise(n) / 100 }
+
+// Grouped is Rupees with Indian digit grouping, for prose: 1000000 rupees
+// prints as 10,00,000.
+func (p Paise) Grouped() string {
+	whole, frac, hasFrac := strings.Cut(p.Rupees(), ".")
+	sign := ""
+	if strings.HasPrefix(whole, "-") {
+		sign, whole = "-", whole[1:]
+	}
+	if len(whole) > 3 {
+		head, tail := whole[:len(whole)-3], whole[len(whole)-3:]
+		var parts []string
+		for len(head) > 2 {
+			parts = append([]string{head[len(head)-2:]}, parts...)
+			head = head[:len(head)-2]
+		}
+		whole = strings.Join(append(append([]string{head}, parts...), tail), ",")
+	}
+	if hasFrac {
+		return sign + whole + "." + frac
+	}
+	return sign + whole
+}

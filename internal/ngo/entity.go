@@ -68,26 +68,32 @@ type Filing struct {
 type FCRAYear struct {
 	Received Paise `json:"received"` // nil means use the donations recorded
 	Admin    Paise `json:"admin"`
+	// Foreign contribution utilised in the year, for the renewal minimum of the
+	// FCRA Amendment Rules 2026. nil means not entered, which is not nil spent.
+	Utilised *Paise `json:"utilised,omitempty"`
 }
 
 // Entity is one NGO, trust, society or Section 8 company. A CA keeps one per
 // client in the same file.
 type Entity struct {
-	ID            string              `json:"id"`
-	Name          string              `json:"name"`
-	Kind          Kind                `json:"kind"`
-	PAN           string              `json:"pan"`
-	Address       string              `json:"address"`
-	Reg12AB       Registration        `json:"reg12AB"`
-	Reg80G        Registration        `json:"reg80G"`
-	FCRA          Registration        `json:"fcra"`
-	AuditRequired bool                `json:"auditRequired"`
-	CSR           CSR                 `json:"csr"`
-	Donors        []Donor             `json:"donors"`
-	Donations     []Donation          `json:"donations"`
-	Filings       map[string]Filing   `json:"filings"`
-	Ticks         map[string]bool     `json:"ticks"`
-	FCRAYears     map[string]FCRAYear `json:"fcraYears"`
+	ID            string       `json:"id"`
+	Name          string       `json:"name"`
+	Kind          Kind         `json:"kind"`
+	PAN           string       `json:"pan"`
+	Address       string       `json:"address"`
+	Reg12AB       Registration `json:"reg12AB"`
+	Reg80G        Registration `json:"reg80G"`
+	FCRA          Registration `json:"fcra"`
+	AuditRequired bool         `json:"auditRequired"`
+	// Income from business or profession: an unaudited entity with it files
+	// its return by a later date (see Params.ITR7Due).
+	BusinessIncome bool                `json:"businessIncome"`
+	CSR            CSR                 `json:"csr"`
+	Donors         []Donor             `json:"donors"`
+	Donations      []Donation          `json:"donations"`
+	Filings        map[string]Filing   `json:"filings"`
+	Ticks          map[string]bool     `json:"ticks"`
+	FCRAYears      map[string]FCRAYear `json:"fcraYears"`
 }
 
 // Register is the whole data file.

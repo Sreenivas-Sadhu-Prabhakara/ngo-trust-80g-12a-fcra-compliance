@@ -109,9 +109,10 @@ func (s *Server) routes() {
 	}))
 	s.mux.HandleFunc("PUT /api/fcra", s.edit(func(e *ngo.Entity, r *http.Request, body []byte) (any, error) {
 		var in struct {
-			FY       string    `json:"fy"`
-			Received ngo.Paise `json:"received"`
-			Admin    ngo.Paise `json:"admin"`
+			FY       string     `json:"fy"`
+			Received ngo.Paise  `json:"received"`
+			Admin    ngo.Paise  `json:"admin"`
+			Utilised *ngo.Paise `json:"utilised"`
 		}
 		if err := decode(body, &in); err != nil {
 			return nil, err
@@ -120,10 +121,10 @@ func (s *Server) routes() {
 		if err != nil {
 			return nil, err
 		}
-		if in.Received < 0 || in.Admin < 0 {
+		if in.Received < 0 || in.Admin < 0 || (in.Utilised != nil && *in.Utilised < 0) {
 			return nil, errors.New("amounts cannot be negative")
 		}
-		e.FCRAYears[fy.String()] = ngo.FCRAYear{Received: in.Received, Admin: in.Admin}
+		e.FCRAYears[fy.String()] = ngo.FCRAYear{Received: in.Received, Admin: in.Admin, Utilised: in.Utilised}
 		return in, nil
 	}))
 	s.mux.HandleFunc("DELETE /api/donor", s.edit(func(e *ngo.Entity, r *http.Request, _ []byte) (any, error) {
@@ -242,7 +243,7 @@ func (s *Server) handle10BDCSV(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", "form10bd-"+name+"-"+fy.String()+".csv"))
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", strings.ToLower(strings.ReplaceAll(ngo.FormsFor(fy).Statement, " ", ""))+"-"+name+"-"+fy.String()+".csv"))
 	_, _ = w.Write(buf.Bytes())
 }
 

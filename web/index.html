@@ -28,10 +28,10 @@
   <section class="hero">
     <p class="eyebrow">Services · India · NGOs, trusts, Section 8 companies</p>
     <h1>80G, 12AB and FCRA compliance for an NGO or trust</h1>
-    <p class="lede">The statutory calendar for each entity you look after, a donor register that produces the Form 10BD upload file and a Form 10BE certificate for every donor, and checklists for FC-4, CSR-1 and the five-yearly renewals.</p>
+    <p class="lede">The statutory calendar for each entity you look after, a donor register that produces the Form 10BD upload file and a Form 10BE certificate for every donor (Forms 113 and 114 from tax year 2026-27), and checklists for FC-4, CSR-1 and the registration renewals.</p>
     <div class="who">
       <span class="pill">NGOs, trusts, societies, Section 8 companies and their CAs</span>
-      <span class="pill reg">IT Act ss. 12AB, 80G · Rule 18AB · FCRA 2010 · CSR-1</span>
+      <span class="pill reg">IT Act 1961 ss. 12AB, 80G · IT Act 2025 ss. 332, 354 · FCRA 2010 · CSR-1</span>
       <span class="pill">Runs on your machine</span>
     </div>
   </section>
@@ -46,7 +46,7 @@
       <div class="inp"><input type="date" id="asof"></div>
     </div>
     <div class="field">
-      <label for="fy">Financial year <span class="hint">for 10BD, 10BE, FCRA</span></label>
+      <label for="fy">Financial year <span class="hint">for the donation statement, certificates, FCRA</span></label>
       <select id="fy"></select>
     </div>
   </div>
@@ -55,8 +55,8 @@
     <button type="button" data-tab="calendar" aria-pressed="true">Calendar</button>
     <button type="button" data-tab="profile" aria-pressed="false">Entity &amp; registrations</button>
     <button type="button" data-tab="donors" aria-pressed="false">Donors &amp; donations</button>
-    <button type="button" data-tab="bd" aria-pressed="false">Form 10BD</button>
-    <button type="button" data-tab="be" aria-pressed="false">Form 10BE certificates</button>
+    <button type="button" data-tab="bd" aria-pressed="false">Donation statement</button>
+    <button type="button" data-tab="be" aria-pressed="false">Donor certificates</button>
     <button type="button" data-tab="fcra" aria-pressed="false">FCRA</button>
     <button type="button" data-tab="checklists" aria-pressed="false">Checklists</button>
     <button type="button" data-tab="settings" aria-pressed="false">Dates &amp; rates</button>
@@ -90,10 +90,11 @@
       </div>
       <div class="row2">
         <div class="field"><label for="p-pan">PAN</label><input type="text" id="p-pan" maxlength="10" autocomplete="off"></div>
-        <div class="field"><label for="p-address">Address <span class="hint">printed on 10BE certificates</span></label><input type="text" id="p-address"></div>
+        <div class="field"><label for="p-address">Address <span class="hint">printed on donor certificates</span></label><input type="text" id="p-address"></div>
       </div>
       <div id="p-regs"></div>
-      <div class="field"><label class="check"><input type="checkbox" id="p-audit"> Accounts must be audited (audit report on the calendar)</label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="p-audit"> Accounts must be audited (audit report on the calendar; ITR-7 due 31 October)</label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="p-business"> Has income from business or profession (if not audited, ITR-7 is due 31 August from FY 2025-26 instead of 31 July)</label></div>
       <h3 class="sub">CSR-1</h3>
       <div class="field"><label class="check"><input type="checkbox" id="p-csr-wanted"> We want to receive CSR funds</label></div>
       <div class="row2">
@@ -153,22 +154,22 @@
   </section>
 
   <section class="card panel" id="panel-bd" hidden>
-    <h2>Form 10BD — statement of donations</h2>
+    <h2 id="bd-title">Statement of donations</h2>
     <div id="bd-summary"></div>
     <ul class="issues" id="bd-issues"></ul>
     <div class="btnrow"><a class="btn primary" id="bd-download" download>Download upload file (CSV)</a></div>
     <div tabindex="0" class="tablewrap"><table class="breakdown" id="bd-table">
       <thead><tr><th class="num">Sr.</th><th>ID code</th><th>ID number</th><th>Section</th><th>Name</th><th>Address</th><th>Type</th><th>Mode</th><th class="num">Amount</th></tr></thead><tbody></tbody>
     </table></div>
-    <p class="note">Each row adds up one donor's donations of the same section, type and mode. Compare the column headers with the Form 10BD template on the e-filing portal before uploading — the portal's template is the authority, and it changes. The late fee shown is Section 234G at the per-day rate under <strong>Dates &amp; rates</strong> (check current rules), capped at the donations in the statement.</p>
+    <p class="note">Form 10BD up to FY 2025-26; Form 113 from tax year 2026-27 (Income-tax Act 2025). Each row adds up one donor's donations of the same section, type and mode. This file is the tool's own working layout, based on the Form 10BD template: compare the column headers and section codes with the template on the e-filing portal before uploading — the portal's template is the authority, and it changes. The late fee shown is Section 234G of the 1961 Act at the per-day rate under <strong>Dates &amp; rates</strong> (check current rules), capped at the donations in the statement.</p>
   </section>
 
   <section class="card panel" id="panel-be" hidden>
-    <h2>Form 10BE — certificate of donation, per donor</h2>
+    <h2 id="be-title">Certificate of donation, per donor</h2>
     <div id="be-status"></div>
     <div class="btnrow"><button class="btn ghost" type="button" id="be-print">Print all certificates</button></div>
     <div id="be-list"></div>
-    <p class="note">The official Form 10BE is generated on the e-filing portal from the filed Form 10BD. These sheets carry the same particulars, cite your 10BD acknowledgement, and let you check the portal's certificates before you send them — or send them as a covering statement with each.</p>
+    <p class="note">The official certificate (Form 10BE, or Form 114 from tax year 2026-27) is generated on the e-filing portal from the filed statement. These sheets carry the same particulars, cite your statement's acknowledgement, and let you check the portal's certificates before you send them — or send them as a covering statement with each.</p>
   </section>
 
   <section class="card panel" id="panel-fcra" hidden>
@@ -179,9 +180,10 @@
         <div class="field"><label for="f-received">Foreign contribution received <span class="hint">leave blank to use the donations marked foreign</span></label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="f-received" inputmode="decimal"></div></div>
         <div class="field"><label for="f-admin">Administrative expenses from it</label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="f-admin" inputmode="decimal"></div></div>
       </div>
+      <div class="field"><label for="f-utilised">Foreign contribution utilised in the year <span class="hint">for the renewal minimum; blank means not entered, 0 means nothing used</span></label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="f-utilised" inputmode="decimal"></div></div>
       <div class="btnrow"><button class="btn primary" type="submit">Save and check</button></div>
     </form>
-    <p class="note">Section 8(1)(b) of the Foreign Contribution (Regulation) Act, 2010, as amended in 2020, caps administrative expenses at twenty per cent of the foreign contribution received in a financial year. What counts as administrative expense is defined in the rules — check current rules with your CA. The FC-4 due date and the renewal window are on the calendar; the FC-4 readiness list is under Checklists.</p>
+    <p class="note">Section 8(1)(b) of the Foreign Contribution (Regulation) Act, 2010, as amended in 2020, caps administrative expenses at twenty per cent of the foreign contribution received in a financial year. What counts as administrative expense is defined in the rules — check current rules with your CA. The FC-4 due date and the renewal window are on the calendar; the FC-4 readiness list is under Checklists. Under the FCRA Amendment Rules 2026 (S.O. 3272(E), in force 22 June 2026) renewal needs at least ₹10 lakh of foreign contribution utilised in total over the last two financial years — the renewal item on the calendar checks the figures you enter here — and every association registered before that day files Form FC-6F by 21 June 2027.</p>
   </section>
 
   <section class="card panel" id="panel-checklists" hidden>

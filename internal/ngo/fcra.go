@@ -8,12 +8,13 @@ type FCRASummary struct {
 	RecordedCount    int   `json:"recordedCount"`
 	// Received is the figure the check uses: the owner's own entry if they made
 	// one, otherwise the recorded receipts.
-	Received   Paise `json:"received"`
-	Admin      Paise `json:"admin"`
-	CapPercent int   `json:"capPercent"`
-	Cap        Paise `json:"cap"`
-	Within     bool  `json:"within"`
-	Headroom   Paise `json:"headroom"` // negative when over the cap
+	Received   Paise  `json:"received"`
+	Admin      Paise  `json:"admin"`
+	Utilised   *Paise `json:"utilised,omitempty"` // as entered; nil when not entered
+	CapPercent int    `json:"capPercent"`
+	Cap        Paise  `json:"cap"`
+	Within     bool   `json:"within"`
+	Headroom   Paise  `json:"headroom"` // negative when over the cap
 	// AdminShareBasisPoints is admin over received, in hundredths of a per cent.
 	AdminShareBasisPoints int64 `json:"adminShareBasisPoints"`
 }
@@ -34,6 +35,7 @@ func (r *Register) FCRA(e *Entity, fy FY) FCRASummary {
 		s.Received = entered.Received
 	}
 	s.Admin = entered.Admin
+	s.Utilised = entered.Utilised
 	s.Cap = s.Received.Percent(s.CapPercent)
 	s.Within = int64(s.Admin)*100 <= int64(s.Received)*int64(s.CapPercent)
 	s.Headroom = s.Cap - s.Admin

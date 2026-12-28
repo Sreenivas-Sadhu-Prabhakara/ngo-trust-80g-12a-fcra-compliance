@@ -270,8 +270,11 @@ func TestCalendarFY2025(t *testing.T) {
 	if got["10bd|FY 2025-26"].Status != DueSoon || got["10bd|FY 2025-26"].DaysLeft != 11 {
 		t.Errorf("10BD 11 days out is due soon: %+v", got["10bd|FY 2025-26"])
 	}
-	if got["itr7|FY 2025-26"].Confirmed || !got["fc4|FY 2025-26"].Confirmed {
-		t.Error("ITR-7 date is a check-current-rules default; FC-4 is fixed by rule 17")
+	if !got["itr7|FY 2025-26"].Confirmed || !got["fc4|FY 2025-26"].Confirmed || got["audit|FY 2025-26"].Confirmed {
+		t.Error("ITR-7 of an audited trust is fixed by the Finance Act 2026 table; FC-4 by rule 17; the audit date is a default")
+	}
+	if got["12ab-renewal|valid to 2027-03-31"].Form != "Form 105" || got["10bd|FY 2025-26"].Form != "Form 10BD" || got["audit|FY 2025-26"].Form != "Form 10B / 10BB" {
+		t.Error("as of May 2026 a renewal is applied for on Form 105; FY 2025-26 keeps the 1961 forms")
 	}
 	for i := 1; i < len(cal); i++ {
 		if cal[i].Due.Before(cal[i-1].Due) {

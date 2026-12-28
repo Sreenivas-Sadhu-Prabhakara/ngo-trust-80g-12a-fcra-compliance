@@ -196,7 +196,7 @@
     var e = S.entity || { kind: "trust", reg12AB: {}, reg80G: {}, fcra: {}, csr: {} };
     byId("p-name").value = e.name || ""; byId("p-kind").value = e.kind || "trust";
     byId("p-pan").value = e.pan || ""; byId("p-address").value = e.address || "";
-    byId("p-audit").checked = !!e.auditRequired;
+    byId("p-audit").checked = !!e.auditRequired; byId("p-business").checked = !!e.businessIncome;
     REGS.forEach(function (r) {
       var reg = e[r[0]] || {};
       ["number", "validFrom", "validTo", "commencedOn"].forEach(function (k) { var x = byId("r-" + r[0] + "-" + k); if (x) x.value = reg[k] || ""; });
@@ -209,7 +209,7 @@
   byId("profile-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var body = { id: S.entity ? S.entity.id : "", name: byId("p-name").value, kind: byId("p-kind").value, pan: byId("p-pan").value,
-      address: byId("p-address").value, auditRequired: byId("p-audit").checked,
+      address: byId("p-address").value, auditRequired: byId("p-audit").checked, businessIncome: byId("p-business").checked,
       csr: { wanted: byId("p-csr-wanted").checked, number: byId("p-csr-number").value.trim(), registeredOn: byId("p-csr-date").value } };
     REGS.forEach(function (r) {
       var reg = {};
@@ -301,9 +301,10 @@
   function renderBD() {
     var params = { entity: entityId(), fy: fy(), asOf: asOf() };
     return api("GET", "/api/10bd" + qs(params)).then(function (st) {
+      byId("bd-title").textContent = st.form + " — statement of donations";
       var sum = byId("bd-summary"); clear(sum);
       var box = el("div", "result-primary");
-      box.appendChild(el("div", "k", "FY " + st.fy + " · " + st.rows.length + " row(s) · due " + st.due));
+      box.appendChild(el("div", "k", st.form + " · FY " + st.fy + " · " + st.rows.length + " row(s) · due " + st.due));
       box.appendChild(el("div", "v", inr(st.total)));
       box.appendChild(el("div", "sub", st.filing ? "Filed " + st.filing.filedOn + (st.filing.ack ? " · " + st.filing.ack : "") + (st.daysLate ? " · " + st.daysLate + " day(s) late, Section 234G fee " + inr(st.lateFee) : " · on time")
         : (st.daysLate ? st.daysLate + " day(s) late as of " + asOf() + " · Section 234G fee so far " + inr(st.lateFee) : "Not yet recorded as filed — record it on the calendar.")));
@@ -325,17 +326,18 @@
   /* ---------- Form 10BE ---------- */
   function renderBE() {
     return api("GET", "/api/10be" + qs({ entity: entityId(), fy: fy(), asOf: asOf() })).then(function (set) {
+      byId("be-title").textContent = set.form + " — certificate of donation, per donor";
       var status = byId("be-status"); clear(status);
       if (set.ready) status.appendChild(el("p", "chip green", set.certificates.length + " certificate(s) ready for FY " + set.fy));
       else { var ul = el("ul", "issues"); set.blocked.forEach(function (b) { ul.appendChild(el("li", "error", b)); }); status.appendChild(ul); }
       var list = byId("be-list"); clear(list);
       set.certificates.forEach(function (c) {
         var card = el("article", "cert");
-        card.appendChild(el("h3", null, "Certificate of donation — Form 10BE particulars"));
+        card.appendChild(el("h3", null, "Certificate of donation — " + set.form + " particulars"));
         card.appendChild(el("div", "small", c.number + (set.ready ? "" : " · DRAFT — not ready to issue")));
         var dl = el("dl");
         [["Name of the entity", c.entityName], ["PAN of the entity", c.entityPan], ["Address", c.entityAddress], ["Section 80G approval number", c.approval80G],
-         ["Form 10BD acknowledgement", c.arn || "not recorded"], ["Form 10BD filed on", c.arnDate || "—"], ["Financial year", "FY " + c.fy],
+         [set.statementForm + " acknowledgement", c.arn || "not recorded"], [set.statementForm + " filed on", c.arnDate || "—"], ["Financial year", "FY " + c.fy],
          ["Name of donor", c.donor.name], ["Address of donor", c.donor.address], ["Donor identification", (S.state.idCodes[c.donor.idCode] || "none") + " " + (c.donor.idNumber || "")]]
           .forEach(function (p) { dl.appendChild(el("dt", null, p[0])); dl.appendChild(el("dd", null, p[1])); });
         card.appendChild(dl);
@@ -364,13 +366,17 @@
       if (s.received) out.appendChild(el("p", "chip " + (s.within ? "green" : "red"), s.within ? "Within the cap, " + inr(s.headroom) + " to spare" : "Over the cap by " + inr(-s.headroom)));
       var entered = (S.entity.fcraYears || {})[s.fy] || {};
       byId("f-received").value = plainRupees(entered.received || 0); byId("f-admin").value = plainRupees(entered.admin || 0);
+      byId("f-utilised").value = entered.utilised === undefined || entered.utilised === null ? "" : (plainRupees(entered.utilised) || "0");
     });
   }
   byId("fcra-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    var rec, adm;
-    try { rec = byId("f-received").value.trim() ? toPaise(byId("f-received").value) : 0; adm = byId("f-admin").value.trim() ? toPaise(byId("f-admin").value) : 0; } catch (err) { return fail(err); }
-    mutate("PUT", "/api/fcra", {}, "Saved.", { fy: fy(), received: rec, admin: adm });
+    var rec, adm, used;
+    try {
+      rec = byId("f-received").value.trim() ? toPaise(byId("f-received").value) : 0; adm = byId("f-admin").value.trim() ? toPaise(byId("f-admin").value) : 0;
+      used = byId("f-utilised").value.trim() ? toPaise(byId("f-utilised").value) : null; // blank is "not entered", not nil
+    } catch (err) { return fail(err); }
+    mutate("PUT", "/api/fcra", {}, "Saved.", { fy: fy(), received: rec, admin: adm, utilised: used });
   });
 
   /* ---------- checklists ---------- */
@@ -397,8 +403,10 @@
 
   /* ---------- settings ---------- */
   var PARAMS = [
-    ["due10BD", "md", "Form 10BD / 10BE due", "Rule 18AB"],
-    ["dueITR7", "md", "ITR-7 due", "check current rules"],
+    ["due10BD", "md", "Donation statement and certificates due (10BD/10BE; 113/114)", "Rule 18AB, 1962 Rules; rule 190(6), (8), 2026 Rules"],
+    ["dueITR7", "md", "ITR-7 due: companies and audited entities", "Explanation 2 to s.139(1); s.263(1)(c), 2025 Act"],
+    ["dueITR7NoAuditBusiness", "md", "ITR-7 due: not audited, business income (from FY 2025-26)", "Finance Act 2026"],
+    ["dueITR7NoAudit", "md", "ITR-7 due: not audited, other", "check current rules"],
     ["dueAudit", "md", "Audit report due", "check current rules"],
     ["dueFC4", "md", "FC-4 due", "Rule 17, FCRA Rules 2011"],
     ["renewalLeadMonths", "int", "12AB / 80G renewal: months before expiry", "Section 12A(1)(ac), Section 80G(5)"],
@@ -406,7 +414,8 @@
     ["fcraRenewalWindowMonths", "int", "FCRA renewal window opens, months before expiry", "Section 16(1), FCRA 2010"],
     ["fcraRenewalLeadMonths", "int", "FCRA renewal: last safe month before expiry", "check current rules"],
     ["fcraAdminCapPercent", "int", "FCRA administrative cap, per cent", "Section 8(1)(b), FCRA 2010"],
-    ["lateFeePerDay", "money", "Form 10BD late fee per day", "Section 234G — check current rules"],
+    ["fcraRenewalMinUtilised", "money", "FCRA renewal: minimum utilised over two years", "FCRA Amendment Rules 2026, from 22 June 2026"],
+    ["lateFeePerDay", "money", "Donation statement late fee per day", "Section 234G of the 1961 Act — check current rules"],
     ["cashLimit", "money", "Cash donation limit for an 80G deduction", "Section 80G(5D)"],
     ["dueSoonDays", "int", "Amber when due within, days", "this tool's convention"]
   ];
@@ -421,6 +430,16 @@
       f.appendChild(inp); grid.appendChild(f);
     });
     box.appendChild(grid);
+    // Until this update one saved ITR-7 date reached every entity; it now reaches only companies and audited entities.
+    var mine = p.dueITR7, def = S.state.defaults.dueITR7;
+    if (mine.day !== def.day || mine.month !== def.month) {
+      var warn = el("div", "note");
+      warn.appendChild(el("p", null, "Your saved ITR-7 date, " + String(mine.day).padStart(2, "0") + "/" + String(mine.month).padStart(2, "0") +
+        ", was used for every entity until the update of 28 December 2026. It now applies only to companies and entities that must be audited, whose date in the Finance Act 2026 table is 31/10. Unaudited entities use the two new dates below."));
+      var take = el("button", "btn ghost", "Use 31/10 for companies and audited entities"); take.type = "button";
+      take.addEventListener("click", function () { byId("pm-dueITR7").value = "31/10"; byId("params-form").requestSubmit(); });
+      warn.appendChild(take); box.appendChild(warn);
+    }
     return Promise.resolve();
   }
   byId("params-form").addEventListener("submit", function (ev) {
