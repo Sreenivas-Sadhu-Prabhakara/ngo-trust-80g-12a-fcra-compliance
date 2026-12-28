@@ -187,3 +187,55 @@ func TestOldFileOpens(t *testing.T) {
 		t.Errorf("the saved 31 October no longer reaches an unaudited trust: %+v", it)
 	}
 }
+
+// Review: Circular 07/2026 moved the FY 2025-26 return of companies and audited
+// entities to 21 November 2026 and their audit report to 21 October 2026 —
+// shown from the circular's date only, never for an unaudited entity, and
+// never pulling an owner's later date earlier.
+func TestCircular072026Extension(t *testing.T) {
+	r, e := fixture(t)
+	e.AuditRequired = true
+	at := func(asOf, key string) *Due {
+		return item(r.Calendar(e, d(asOf), d("2026-04-01"), d("2027-12-31")), key)
+	}
+	if it := at("2026-09-27", "itr7|FY 2025-26"); it == nil || it.Due.String() != "2026-10-31" {
+		t.Errorf("the day before the circular: %+v", it)
+	}
+	itr, audit := at("2026-09-28", "itr7|FY 2025-26"), at("2026-09-28", "audit|FY 2025-26")
+	if itr == nil || itr.Due.String() != "2026-11-21" || !strings.Contains(itr.Basis, "07/2026") {
+		t.Errorf("audited return, from the circular: %+v", itr)
+	}
+	if audit == nil || audit.Due.String() != "2026-10-21" || !strings.Contains(audit.Basis, "07/2026") {
+		t.Errorf("audit report, from the circular: %+v", audit)
+	}
+	_ = e.SetFiling("itr7|FY 2025-26", Filing{FiledOn: d("2026-11-15"), Ack: "ITR"})
+	if it := at("2026-12-29", "itr7|FY 2025-26"); it.Status != Filed || it.Due.String() != "2026-11-21" {
+		t.Errorf("filed 15 November is inside the extended date: %+v", it)
+	}
+	if it := at("2026-12-29", "itr7|FY 2026-27"); it == nil || it.Due.String() != "2027-10-31" {
+		t.Errorf("only FY 2025-26 is extended: %+v", it)
+	}
+	r.Params.DueITR7 = MonthDay{11, 30}
+	if it := at("2026-12-29", "itr7|FY 2025-26"); it.Due.String() != "2026-11-30" {
+		t.Errorf("an owner's later date stays: %+v", it)
+	}
+	r.Params, e.AuditRequired = DefaultParams(), false
+	if it := at("2026-12-29", "itr7|FY 2025-26"); it.Due.String() != "2026-07-31" {
+		t.Errorf("an unaudited trust is not extended: %+v", it)
+	}
+	e.Kind = Section8
+	if it := at("2026-12-29", "itr7|FY 2025-26"); it.Due.String() != "2026-11-21" {
+		t.Errorf("a Section 8 company is at Sl. No. 2 too: %+v", it)
+	}
+}
+
+// Review: a Form 113 statement must not call its late fee "Section 234G".
+func TestLateFeeNameByYear(t *testing.T) {
+	r, e := fixture(t)
+	if n := r.Form10BD(e, 2025, d("2026-06-05")).LateFeeName; n != "Section 234G fee" {
+		t.Errorf("FY 2025-26: %q", n)
+	}
+	if n := r.Form10BD(e, 2026, d("2027-06-05")).LateFeeName; strings.HasPrefix(n, "Section 234G") || !strings.Contains(n, "not checked") {
+		t.Errorf("tax year 2026-27: %q", n)
+	}
+}

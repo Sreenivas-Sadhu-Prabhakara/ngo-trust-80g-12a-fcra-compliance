@@ -132,7 +132,18 @@ var (
 	FCRARules2026From = On(2026, time.June, 22)
 	// One-time FC-6F intimation by associations registered before that day.
 	FC6FDue = On(2027, time.June, 21)
+	// CBDT Circular 07/2026 of 28 September 2026 extended AY 2026-27 (FY
+	// 2025-26) dates for Sl. No. 2 of the table below Explanation 2 to section
+	// 139(1) — companies and assessees whose accounts must be audited: return
+	// 31 October to 21 November 2026, audit report 30 September to 21 October
+	// 2026. https://www.incometax.gov.in/iec/foportal/latest-news/11961 ;
+	// table: https://taxguru.in/?p=1060967
+	Circular072026On    = On(2026, time.September, 28)
+	Circular072026ITR   = On(2026, time.November, 21)
+	Circular072026Audit = On(2026, time.October, 21)
 )
+
+const circular072026 = "extended by CBDT Circular 07/2026 of 28 September 2026"
 
 // newAct reports whether a financial year is a tax year under the 2025 Act.
 func newAct(fy FY) bool { return !fy.Start().Before(NewIncomeTaxActFrom) }
@@ -143,6 +154,7 @@ type IncomeTaxForms struct {
 	Statement, Certificate, Audit                 string
 	StatementBasis, AuditBasis, ReturnBasis, Note string
 	LateFeeNote                                   string
+	LateFeeName                                   string // how the statement screen names the fee
 }
 
 func FormsFor(fy FY) IncomeTaxForms {
@@ -154,6 +166,7 @@ func FormsFor(fy FY) IncomeTaxForms {
 			ReturnBasis:    "Sections 263(1)(c) and 349, Income-tax Act, 2025",
 			Note:           "Tax year " + fy.String() + " falls under the Income-tax Act, 2025: confirm the return form's name on the portal.",
 			LateFeeNote:    "Late fee for each day of default: Section 234G under the 1961 Act; the 2025 Act's provision and rate were not checked — check current rules.",
+			LateFeeName:    "late fee (at the Section 234G rate of the 1961 Act; the 2025 Act provision was not checked)",
 		}
 	}
 	return IncomeTaxForms{
@@ -162,6 +175,7 @@ func FormsFor(fy FY) IncomeTaxForms {
 		AuditBasis:     "Section 12A(1)(b) — form and due date: check current rules",
 		ReturnBasis:    "Section 139(4A) and Explanation 2 to section 139(1), Income-tax Act, 1961",
 		LateFeeNote:    "Late fee under Section 234G for each day of default — check current rules.",
+		LateFeeName:    "Section 234G fee",
 	}
 }
 

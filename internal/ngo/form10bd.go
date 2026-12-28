@@ -50,7 +50,8 @@ type Statement struct {
 	DaysLate int     `json:"daysLate"`
 	// LateFee is the Section 234G figure at the per-day rate in Params, capped
 	// at the donations in the statement.
-	LateFee Paise `json:"lateFee"`
+	LateFee     Paise  `json:"lateFee"`
+	LateFeeName string `json:"lateFeeName"`
 }
 
 // Form10BD builds the statement for a year from the donations recorded.
@@ -58,7 +59,7 @@ type Statement struct {
 // decides with their CA whether a given receipt belongs in it.
 func (r *Register) Form10BD(e *Entity, fy FY, asOf Date) Statement {
 	forms := FormsFor(fy)
-	st := Statement{FY: fy.String(), Form: forms.Statement, CertForm: forms.Certificate, Due: r.Params.Due10BD.After(fy), Rows: []BDRow{}, Issues: []Issue{}}
+	st := Statement{FY: fy.String(), Form: forms.Statement, CertForm: forms.Certificate, LateFeeName: forms.LateFeeName, Due: r.Params.Due10BD.After(fy), Rows: []BDRow{}, Issues: []Issue{}}
 	if newAct(fy) {
 		st.Issues = append(st.Issues, Issue{Level: "warning", Message: forms.Statement + " (tax year " + fy.String() + ", Income-tax Act 2025): this file keeps the Form 10BD column layout and the 1961 Act section names. Neither has been checked against the Form 113 template — compare both on the e-filing portal before uploading."})
 	}

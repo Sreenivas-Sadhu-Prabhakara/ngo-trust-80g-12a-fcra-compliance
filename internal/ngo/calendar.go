@@ -87,10 +87,20 @@ func (r *Register) Calendar(e *Entity, asOf, from, to Date) []Due {
 				Note: "Downloaded from the e-filing portal once " + forms.Statement + " is filed, then issued to each donor."}, true)
 		}
 		due, rule, settled := p.ITR7Due(e, fy)
+		auditDue, auditBasis := p.DueAudit.After(fy), forms.AuditBasis
+		// Only once the circular existed, and never to move a later date of the owner's earlier.
+		if fy == 2025 && (e.Kind == Section8 || e.AuditRequired) && !asOf.Before(Circular072026On) {
+			if Circular072026ITR.After(due) {
+				due, rule = Circular072026ITR, rule+"; "+circular072026+" (was 31 October)"
+			}
+			if Circular072026Audit.After(auditDue) {
+				auditDue, auditBasis = Circular072026Audit, auditBasis+"; "+circular072026+" to 21 October 2026"
+			}
+		}
 		add(Due{ID: "itr7", Title: "Return of income", Form: "ITR-7", Regime: "Income tax", Period: period, Due: due, Basis: forms.ReturnBasis + " — " + rule, Confirmed: settled,
 			Note: strings.TrimSpace(forms.Note + " 30 November instead if the entity must report international or specified domestic transactions.")}, true)
 		if e.AuditRequired {
-			add(Due{ID: "audit", Title: "Audit report", Form: forms.Audit, Regime: "Income tax", Period: period, Due: p.DueAudit.After(fy), Basis: forms.AuditBasis}, true)
+			add(Due{ID: "audit", Title: "Audit report", Form: forms.Audit, Regime: "Income tax", Period: period, Due: auditDue, Basis: auditBasis}, true)
 		}
 		if e.FCRA.Held() && (e.FCRA.ValidFrom.IsZero() || !e.FCRA.ValidFrom.After(fy.End())) {
 			fc4 := Due{ID: "fc4", Title: "FCRA annual return", Form: "Form FC-4", Regime: "FCRA", Period: period, Due: p.DueFC4.After(fy), Basis: basisFC4, Confirmed: true,

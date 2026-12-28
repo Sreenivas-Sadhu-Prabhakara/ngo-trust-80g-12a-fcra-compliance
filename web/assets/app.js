@@ -306,8 +306,8 @@
       var box = el("div", "result-primary");
       box.appendChild(el("div", "k", st.form + " · FY " + st.fy + " · " + st.rows.length + " row(s) · due " + st.due));
       box.appendChild(el("div", "v", inr(st.total)));
-      box.appendChild(el("div", "sub", st.filing ? "Filed " + st.filing.filedOn + (st.filing.ack ? " · " + st.filing.ack : "") + (st.daysLate ? " · " + st.daysLate + " day(s) late, Section 234G fee " + inr(st.lateFee) : " · on time")
-        : (st.daysLate ? st.daysLate + " day(s) late as of " + asOf() + " · Section 234G fee so far " + inr(st.lateFee) : "Not yet recorded as filed — record it on the calendar.")));
+      box.appendChild(el("div", "sub", st.filing ? "Filed " + st.filing.filedOn + (st.filing.ack ? " · " + st.filing.ack : "") + (st.daysLate ? " · " + st.daysLate + " day(s) late, " + st.lateFeeName + " " + inr(st.lateFee) : " · on time")
+        : (st.daysLate ? st.daysLate + " day(s) late as of " + asOf() + " · " + st.lateFeeName + " so far " + inr(st.lateFee) : "Not yet recorded as filed — record it on the calendar.")));
       sum.appendChild(box);
       var issues = byId("bd-issues"); clear(issues);
       st.issues.forEach(function (is) { issues.appendChild(el("li", is.level, (is.level === "error" ? "Error: " : "Check: ") + is.message)); });
